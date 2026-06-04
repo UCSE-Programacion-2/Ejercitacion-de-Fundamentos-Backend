@@ -1,131 +1,57 @@
-# Práctica: API de Series con Express.js 📺
+# Ejercitación: Fundamentos de Backend
 
-Esta práctica te guiará en la creación de un servidor HTTP usando **Express.js**, donde gestionarás un catálogo de series definido en un archivo JSON. Aprenderás a manejar rutas con parámetros y a capturar errores globalmente con `app.use`.
+Bienvenido a la ejercitación práctica sobre **Servidores, FileSystem y Entornos en Node.js**.
 
-## 🎯 Objetivo
+## Objetivo
+Implementar un servidor web usando **Express JS** que exponga una API REST para leer y (opcionalmente) escribir datos desde un archivo JSON estático (`data/frutas.json`), emulando una base de datos mediante la API nativa de Node.js **FileSystem (`fs`)**. Además, deberás configurar el puerto del servidor utilizando variables de entorno.
 
-Construir un servidor Express que exponga un API REST para consultar información sobre series (películas o programas) desde un JSON estático, manejando rutas con parámetros y errores.
+## Requisitos previos
+- Node.js versión `>= 20.6.0` instalada en tu equipo (para poder usar `--env-file`).
 
-## 📂 Estructura de archivos
+## Instalación y Configuración
 
-- `index.js` → punto de entrada del servidor.
-- `data/shows.json` → JSON con la lista de series (formato descrito abajo).
-- `package.json` → dependencias de Express y scripts.
-
-El JSON (`data/shows.json`) tendrá un formato así:
-
-```json
-[
-  {
-    "id": 3,
-    "poster": "./posters/3.jpg",
-    "titulo": "The Mandalorian",
-    "categoria": "Serie",
-    "genero": "Sci-Fi, Fantasía, Acción",
-    "gen": "Ciencia Ficción",
-    "busqueda": "The Mandalorian, Sci-Fi, Fantasía, Suspenso, Pedro Pascal, ...",
-    "resumen": "Ambientada tras la caída del Imperio y antes de la aparición...",
-    "temporadas": 2,
-    "reparto": "Pedro Pascal, Carl Weathers,...",
-    "trailer": "https://www.youtube.com/embed/aOC8E8z_ifw"
-  },
-  {
-    "id": 4,
-    "poster": "./posters/4.jpg",
-    "titulo": "The Umbrella Academy",
-    "categoria": "Serie",
-    "gen": "Ciencia Ficción",
-    "genero": "Sci-Fi, Fantasía, Drama",
-    "busqueda": "The Umbrella Academy, Sci-Fi, Fantasía, Drama, Tom Hopper,...",
-    "resumen": "La muerte de su padre reúne a unos hermanos distanciados...",
-    "temporadas": 1,
-    "reparto": "Tom Hopper, David Castañeda,...",
-    "trailer": "https://www.youtube.com/embed/KHucKOK-Vik"
-  }
-  // ... más objetos
-]
-```
-
-## ✨ Características Implementadas
-
-- Servidor HTTP con Express (`index.js`).
-- Carga de datos desde `data/shows.json` usando `fs`.
-- Rutas con parámetros para consultar todas las series, por ID, por título parcial, y para verificar existencia exacta.
-- Manejo de errores: rutas no encontradas y errores de parámetros.
-- Middleware global con `app.use` para errores 404 y 500.
-
-## 🚦 Rutas Disponibles
-
-1. `GET /` → Mensaje de bienvenida:
-   ```json
-   { "mensaje": "Bienvenido al catálogo de Series con Express!" }
-   ```
-
-2. `GET /shows/all` → Devuelve **todas** las series.
-
-3. `GET /shows/id/:id` → Busca una serie por su `id`:
-   - **200 OK** → Objeto serie.
-   - **400 Bad Request** → Si `id` no es un número.
-   - **404 Not Found** → Si no existe serie con ese `id`.
-
-4. `GET /shows/titulo/:titulo` → Busca series cuyo `titulo` contenga el texto (parcial e insensible a mayúsculas):
-   - **200 OK** → Array de series (puede venir vacío).
-
-5. `GET /shows/existe/:titulo` → Verifica si existe **exactamente** una serie con ese `titulo` (insensible a mayúsculas):
-   - **200 OK** → `{ "titulo": "...", "existe": true|false }`
-
-6. Cualquier otra ruta → **404 Not Found** → `{ "error": "Ruta no encontrada" }`
-
-## 🚀 Cómo arrancar
-
-1. Clona el repositorio y accede al proyecto.
-2. Instala dependencias:
+1. Instala las dependencias del proyecto:
    ```bash
-   npm install express
+   npm install
    ```
-3. Crea la carpeta `data` y agrega `shows.json` con el formato dado.
-4. Ejecuta el servidor:
+
+2. Crea tu archivo de variables de entorno:
+   - Duplica el archivo `.env.example` y renómbralo a `.env`.
+   - Modifica (si deseas) el valor del puerto en tu `.env`.
+
+3. Levanta el servidor en modo desarrollo:
    ```bash
-   node index.js
+   npm run dev
    ```
-5. Proba las rutas con `curl`, Postman o REST Client (`.http`).
 
-## 💡 Notas de Implementación
+## Tareas a realizar
 
-- Carga de JSON: `const shows = JSON.parse(fs.readFileSync('./data/shows.json'))`.
-- Conversión de parámetros: chequea `isNaN(id)` antes de usar.
-- Búsqueda parcial: usa `String.prototype.toLowerCase().includes()`.
-- Existencia exacta: usa `Array.prototype.some()` con comparación en minúsculas.
-- Captura errores 404 y 500 con middleware:
-  ```js
-  app.use((req, res) => {
-    res.status(404).json({ error: 'Ruta no encontrada' })
-  })
+Abre el archivo `server.js`. Allí encontrarás la estructura inicial de la aplicación y comentarios `TODO` que indican dónde debes codificar:
 
-  app.use((err, req, res, next) => {
-    console.error(err.stack)
-    res.status(500).json({ error: 'Error interno del servidor' })
-  })
-  ```
+1. **Variables de entorno**: Carga y lee la variable de entorno `PORT`. Si no existe, utiliza el puerto `3000` por defecto.
+2. **Endpoint `GET /frutas`**: Lee el archivo `data/frutas.json` de manera asíncrona o sincrónica con `fs`, convierte su contenido de JSON a un objeto JavaScript, y devuélvelo al cliente con status `200`.
+3. **Endpoint `GET /frutas/buscar`**: Lee el parámetro de consulta `nombre` de la URL (`req.query.nombre`). Filtra la lista de frutas para devolver solo aquellas cuyo nombre incluya la cadena buscada (insensible a mayúsculas). Retorna el arreglo con status `200`. (Asegúrate de definir esta ruta ANTES que `GET /frutas/:id`).
+4. **Endpoint `GET /frutas/:id`**: Busca una fruta por su `id` en el archivo JSON. Si la encuentra, la devuelve (status `200`); si no, responde con un código de estado `404` y un mensaje de error `{ error: "Fruta no encontrada" }`.
+5. **Endpoint `POST /frutas`**: Crea una nueva fruta, asígnale un ID (mayor al último ID existente) y guarda los cambios escribiendo el nuevo listado de frutas devuelta al archivo JSON empleando el módulo `fs`. Devuelve la fruta creada con status `201`.
 
-## ✅ Ejemplos de respuestas
+## Validación manual
+
+Tienes dos opciones para probar visualmente que tu código funciona:
+
+**Opción A: Interfaz Web (Recomendada)**
+Al levantar el servidor, Express estará sirviendo un sitio web estilado con Tailwind en la ruta raíz. Simplemente abre tu navegador en [http://localhost:3000](http://localhost:3000) (o el puerto que hayas configurado) y podrás interactuar de forma gráfica con los endpoints que vayas construyendo. ¡La web se conectará automáticamente a tu backend!
+
+**Opción B: API HTTP (Extensión REST Client)**
+Puedes verificar el funcionamiento a nivel de código crudo utilizando el archivo `api.http` provisto. 
+- Instala la extensión **REST Client** en VS Code.
+- Abre `api.http` y haz click en `Send Request` sobre cada bloque para probar las respuestas en formato JSON.
+
+## Autoevaluación
+
+El proyecto incluye tests automáticos. Una vez que hayas completado los puntos en `server.js`, puedes ejecutar los tests localmente para saber si el ejercicio cumple con todos los criterios evaluados:
 
 ```bash
-# GET /shows/all
-[ { "id": 3, "titulo": "The Mandalorian", ... }, { "id": 4, "titulo": "The Umbrella Academy", ... } ]
-
-# GET /shows/id/3
-{ "id": 3, "titulo": "The Mandalorian", ... }
-
-# GET /shows/id/abc
-{ "error": "ID inválido" } (400 Bad Request)
-
-# GET /shows/id/999
-{ "error": "Serie con ID 999 no encontrada" } (404 Not Found)
-
-# GET /shows/titulo/mandalorian
-[ { "id": 3, "titulo": "The Mandalorian", ... } ]
-
-# GET /shows/existe/The Umbrella Academy
-{ "titulo": "the umbrella academy", "existe": true }
+npm test
 ```
+
+Asegúrate de que todos los tests pasen exitosamente antes de realizar el `commit` y `push` final, ya que estos mismos tests serán los que evalúen tu entrega en GitHub Classroom.
